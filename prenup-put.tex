@@ -1,0 +1,250 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=0.95in,top=0.85in,footskip=0.45in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+% ---- author block: change these three lines to rebrand the paper ----
+\newcommand{\authorname}{Jimmy Edgar}
+\newcommand{\authoraffil}{Independent Researcher, Department of Matrimonial Finance}
+\newcommand{\footerline}{@jimmyedgar $\cdot$ Working Paper No.\ $T^\star\approx 7.2$}
+% ----------------------------------------------------------------------
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\ttfamily \footerline}
+\fancyfoot[R]{\small \thepage}
+
+\captionsetup{font=small,labelfont=bf}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\vspace{-1.2cm}\Large The Prenup Is a Put Option: Black--Scholes Pricing of Prenuptial Agreements, Put--Call Parity for Marriage, and a Proof That a Prenup Is Worth the Most at the Seven-Year Itch}
+\author{\authorname\\[2pt]\normalsize \authoraffil}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent We price a prenuptial agreement with Black--Scholes. A prenup that guarantees the wealthier spouse a floor on what they leave with is a European put on their stake in the marriage, and put--call parity then gives an exact identity: a marriage plus a prenup is a bond plus a call option on the vibes. Equivalently, marrying without a prenup is holding the same bond and call while short the prenup: you have written insurance on your own marriage. The same contract is a protective put for one spouse and a covered call for the other. Under an illustrative calibration the fair price of an at-the-money prenup is $12.5\%$ of the protected stake, or about \$125{,}000 per million. Because the put is worthless both at the wedding and at infinity, its value peaks in between, at $T^\star\approx7.2$ years. A marriage that lasts forever makes the prenup worth exactly zero, so anyone who values it at more than zero, whether by asking for one or by refusing to sign one, has privately assumed that it will not.
+\end{abstract}
+
+\section{The Contract}
+
+\begin{definition}[Marriage and prenup]\label{def:prenup}
+Call the wealthier spouse $W$, of any gender, and the other $w$. Let $M_t$ be the value of $W$'s stake in the marriage at time $t$ (years from the wedding): what $W$ would leave with if it ended at $t$. Under the pricing measure $M_t$ follows geometric Brownian motion with volatility $\sigma$ and drift equal to the riskless rate $r>0$ \cite{blackscholes1973,merton1973}. We assume, for tractability, that the marriage pays no dividends. If the marriage ends, it ends at the horizon $T$. A \emph{prenup with floor $K$} guarantees that $W$ leaves with at least $K$; its payoff at $T$ is $(K-M_T)^+$, which is that of a European put. The \emph{vibes} are the call with payoff $(M_T-K)^+$: everything the marriage is worth above the floor.
+\end{definition}
+
+\begin{theorem}[Put--call parity for marriage]\label{thm:parity}
+Let $P$ and $C$ be the time-$0$ prices of the prenup and the vibes, and $B=Ke^{-rT}$ the price of a bond paying the floor $K$ at $T$. Then
+\[
+  \underbrace{M_0}_{\text{marriage}}+\underbrace{P}_{\text{prenup}}
+  \;=\;\underbrace{C}_{\text{the vibes}}+\underbrace{Ke^{-rT}}_{\text{a bond}} .
+\]
+A marriage with a prenup is a bond plus a call option on the vibes. Rearranged, $M_0=C+B-P$: a marriage without a prenup is the same bond and the same call, plus a short put. At the calibration of Section~\ref{sec:cal}, $100+12.46=37.48+74.98$.
+\end{theorem}
+
+\begin{proof}
+For every outcome, $M_T+(K-M_T)^+=\max(M_T,K)=(M_T-K)^++K$. Two portfolios with the same payoff in every state have the same price, or there is an arbitrage \cite{stoll1969,merton1973}. The price of $K$ paid at $T$ is $Ke^{-rT}$.
+\end{proof}
+
+\noindent The first form says that a protected spouse is economically single with a savings account and a call option on love. The second says that the unprotected spouse has sold insurance against the marriage going badly and has received the premium in advance, at the wedding, in the form of gifts.
+
+\section{Pricing}\label{sec:cal}
+
+By Black and Scholes \cite{blackscholes1973}, the prenup is worth
+\begin{equation}\label{eq:put}
+  P=Ke^{-rT}N(-d_2)-M_0N(-d_1),\qquad d_{1,2}=\frac{\ln(M_0/K)+(r\pm\tfrac12\sigma^2)T}{\sigma\sqrt T}.
+\end{equation}
+We calibrate to an at-the-money prenup, which guarantees $W$ what $W$ would leave with today: $M_0=K=100$. We set $r=4\%$ and a marital volatility of $\sigma=25\%$ per year, and take the horizon $T=7.2$ years, for reasons given in Section~\ref{sec:itch}. These values are illustrative and were not estimated from anyone. All numbers were computed in double precision with $N(x)=\tfrac12[1+\operatorname{erf}(x/\sqrt2)]$.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Quantity & Formula & Value & Interpretation\\
+\midrule
+$d_1$, $d_2$ & \eqref{eq:put} & $0.765$, $0.094$ & \\
+$N(-d_2)$ & & $0.463$ & risk-neutral probability the floor binds\\
+Prenup & $P$ & $12.46$ & $12.5\%$ of the protected stake\\
+The vibes & $C=P+M_0-B$ & $37.48$ & \\
+Bond & $Ke^{-rT}$ & $74.98$ & \\
+Prenup, $\sigma=35\%$ & $P$ & $20.46$ & after one spouse mentions a podcast\\
+\bottomrule
+\end{tabular}
+\caption{Prenup pricing at the money ($M_0=K=100$, $r=0.04$, $\sigma=0.25$, $T=7.2$).}
+\label{tab:cal}
+\end{table}
+
+\noindent If $W$'s stake is one million dollars, the fair price of the prenup is about \$124{,}600. That is the amount $w$ should be paid for signing it. In practice $w$ is paid nothing and told that it is ``just paperwork'', which in derivatives markets is called writing an option for free.
+
+\begin{proposition}[One contract, two strategies]\label{prop:covered}
+Let the marital estate $E$ be split, $W$ receiving $M_T$ and $w$ receiving $X_T=E-M_T$, with $K<E$. Under the prenup, $W$ receives $\max(M_T,K)$, a protective put, and $w$ receives
+\[
+  X_T-(K-M_T)^+=\min\{X_T,\;E-K\},
+\]
+which is a covered call on $X$ struck at $E-K$. The prenup protects $W$'s downside by capping $w$'s upside, and the put that $W$ holds is the call that $w$ has written.
+\end{proposition}
+
+\begin{proof}
+If $M_T<K$ the left side is $E-M_T-K+M_T=E-K<X_T$. Otherwise it is $X_T\le E-K$. The call on $X$ struck at $E-K$ has payoff $(X_T-E+K)^+=(K-M_T)^+$, the payoff of the put, so the two are priced identically.
+\end{proof}
+
+\noindent Nothing here depends on which spouse is $W$. In the calibration, $W$ is whoever sold their startup.
+
+\begin{proposition}[Volatility]\label{prop:vega}
+$\partial P/\partial\sigma=M_0\varphi(d_1)\sqrt T>0$, where $\varphi=N'$. A prenup is worth more in a more volatile marriage.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:parity}, $P=C-M_0+Ke^{-rT}$, and only $C$ depends on $\sigma$, with $\partial C/\partial\sigma=M_0\varphi(d_1)\sqrt T$ \cite{hull2018}.
+\end{proof}
+
+\noindent Raising $\sigma$ from $25\%$ to $35\%$, the effect of one spouse announcing that they are ``thinking about doing something more creative'', raises the fair price of the prenup by $64\%$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\textwidth, height=6.0cm,
+  xmin=0, xmax=200, ymin=0, ymax=210,
+  xlabel={$W$'s stake at the horizon, $M_T$}, ylabel={what $W$ leaves with},
+  xtick={0,50,100,150,200}, xticklabels={0,50,{$K=100$},150,200},
+  axis lines=left, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  legend style={font=\footnotesize,draw=none,at={(0.02,0.97)},anchor=north west},legend cell align=left]
+  \addplot[very thick,blue!70!black] coordinates {(0,100) (100,100) (200,200)};
+  \addlegendentry{marriage with prenup, $\max(M_T,K)$}
+  \addplot[thick,dashed,black] coordinates {(0,0) (200,200)};
+  \addlegendentry{marriage without prenup, $M_T$}
+  \addplot[very thick,red!70!black] coordinates {(0,100) (100,0) (200,0)};
+  \addlegendentry{prenup alone, $(K-M_T)^+$}
+  \node[font=\scriptsize,anchor=south] at (axis cs:50,103) {floor: $W$ keeps $K$};
+  \node[font=\scriptsize,align=center,anchor=west] at (axis cs:152,118) {upside:\\the vibes};
+  \draw[-{Stealth[length=1.6mm]}] (axis cs:155,128) -- (axis cs:150,148);
+\end{axis}
+\end{tikzpicture}
+\caption{Payoffs at the horizon. The prenup (red) pays off exactly when the marriage is worth less than the floor; added to the marriage (dashed), it produces the protected position (blue), which is a bond paying $K$ plus a call on everything above it (Theorem~\ref{thm:parity}).}
+\label{fig:payoff}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  pan/.style={draw=gray!50,rounded corners=2pt},
+  op/.style={font=\Large}]
+  \newcommand{\panel}[3]{%
+    \begin{scope}[shift={(#1,0)}]
+      \draw[gray!70,-{Stealth[length=1.4mm]}] (0,0) -- (2.2,0);
+      \draw[gray!70,-{Stealth[length=1.4mm]}] (0,0) -- (0,2.0);
+      \draw[gray!60,dotted] (1,0) -- (1,1.9);
+      \draw[very thick,#3] #2;
+    \end{scope}}
+  \panel{0}{(0,0) -- (1.9,1.9)}{black}
+  \node[op] at (2.75,0.9) {$+$};
+  \panel{3.3}{(0,1) -- (1,0) -- (1.9,0)}{red!70!black}
+  \node[op] at (6.05,0.9) {$=$};
+  \panel{6.6}{(0,0) -- (1,0) -- (1.9,0.9)}{blue!70!black}
+  \node[op] at (9.35,0.9) {$+$};
+  \panel{9.9}{(0,1) -- (1.9,1)}{green!45!black}
+  \node[font=\footnotesize,align=center] at (1.0,-0.55) {marriage\\$M$};
+  \node[font=\footnotesize,align=center] at (4.3,-0.55) {prenup\\$P$};
+  \node[font=\footnotesize,align=center] at (7.6,-0.55) {the vibes\\$C$};
+  \node[font=\footnotesize,align=center] at (10.9,-0.55) {bond\\$Ke^{-rT}$};
+\end{tikzpicture}
+\caption{Put--call parity for marriage (Theorem~\ref{thm:parity}), drawn as payoffs against $M_T$, with the floor $K$ dotted. Adding the first two panels gives the same kinked line as adding the last two.}
+\label{fig:parity}
+\end{figure}
+
+\section{The Seven-Year Itch}\label{sec:itch}
+
+\begin{theorem}[A prenup is worth the most at the seven-year itch]\label{thm:itch}
+Fix $M_0=K$. The price $P(T)$ of the prenup is positive for every finite horizon, tends to $0$ as $T\to0$ and as $T\to\infty$, and therefore attains a maximum at some interior horizon $T^\star$. At the calibration, $T^\star=7.20$ years and $P(T^\star)=12.46$.
+\end{theorem}
+
+\begin{proof}
+The payoff $(K-M_T)^+$ is nonnegative and positive with positive probability, so $P(T)>0$. It is at most $K$, so $P(T)\le Ke^{-rT}\to0$ as $T\to\infty$. As $T\to0$ with $M_0=K$, both $d_1$ and $d_2$ tend to $0$, and \eqref{eq:put} tends to $\tfrac12K-\tfrac12K=0$. A continuous positive function on $(0,\infty)$ with zero limits at both ends attains its supremum. The location was found numerically by golden-section search; $P$ is $12.460$ at $T=7$ and $12.458$ at $T=7.5$.
+\end{proof}
+
+\noindent The intuition is the usual one for long-dated puts. Early on, the marriage has had no time to go wrong. Later, the floor is paid so far in the future that it is worth little today, while the marriage has had time to drift above it. In between, at approximately the horizon that popular culture has assigned to restlessness since at least the 1950s, the insurance is worth the most.
+
+\begin{corollary}[Till death do us part]\label{cor:forever}
+$P(T)>0$ for every finite $T$, and $P(T)\to0$ as $T\to\infty$. A spouse who is certain the marriage lasts forever values the prenup at zero, and should therefore sign it for free. Conversely, anyone who assigns the prenup a strictly positive value, either by asking for one or by refusing to sign one, is acting on a finite horizon.
+\end{corollary}
+
+\begin{proof}
+Both statements are in Theorem~\ref{thm:itch}. Asking for a prenup means paying a positive price for it; refusing to sign means demanding a positive price for writing it. Either is consistent with $T=\infty$ only if the price is $0$.
+\end{proof}
+
+\noindent This resolves a long-running debate. The person who says ``if you need a prenup you are already planning the divorce'' is correct about the person asking, and is, by the same corollary, also describing themselves. At a 60-year horizon the prenup is worth $2.20$; nobody on either side of the argument has ever proposed that it is worth zero.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\textwidth, height=5.6cm,
+  xmin=0, xmax=60, ymin=0, ymax=30,
+  xlabel={horizon $T$ (years married)}, ylabel={fair price of the prenup},
+  axis lines=left, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  ]
+  \addplot[very thick,blue!70!black] coordinates {(0,0) (0.5,6.028) (1,7.916) (1.5,9.126) (2,9.988) (2.5,10.632) (3,11.124) (3.5,11.503) (4,11.796) (4.5,12.019) (5,12.186) (5.5,12.307) (6,12.389) (6.5,12.438) (7,12.460) (7.5,12.458) (8,12.435) (8.5,12.395) (9,12.339) (9.5,12.270) (10,12.189) (11,11.999) (12,11.778) (13,11.534) (14,11.272) (15,10.998) (16,10.715) (17,10.426) (18,10.134) (19,9.841) (20,9.549) (21,9.258) (22,8.970) (23,8.686) (24,8.406) (25,8.131) (26,7.861) (27,7.598) (28,7.340) (29,7.089) (30,6.844) (31,6.606) (32,6.374) (33,6.149) (34,5.930) (35,5.718) (36,5.513) (37,5.313) (38,5.120) (39,4.934) (40,4.753) (41,4.578) (42,4.409) (43,4.246) (44,4.088) (45,3.936) (46,3.789) (47,3.647) (48,3.510) (49,3.378) (50,3.250) (51,3.127) (52,3.009) (53,2.894) (54,2.784) (55,2.678) (56,2.576) (57,2.477) (58,2.382) (59,2.291) (60,2.203)};
+  \node[font=\scriptsize,anchor=south west,blue!70!black] at (axis cs:25,9.4) {prenup $P(T)$};
+  \addplot[thick,dashed,black] coordinates {(26,35.345) (28,32.628) (30,30.119) (32,27.804) (34,25.666) (36,23.693) (38,21.871) (40,20.190) (42,18.637) (44,17.204) (46,15.882) (48,14.661) (50,13.534) (52,12.493) (54,11.533) (56,10.646) (58,9.827) (60,9.072)};
+  \node[font=\scriptsize,anchor=south west] at (axis cs:41.5,20.5) {upper bound $Ke^{-rT}$};
+  \draw[dotted,thick] (axis cs:7.2,0) -- (axis cs:7.2,12.46);
+  \fill[red!75!black] (axis cs:7.2,12.46) circle (2.2pt);
+  \node[font=\scriptsize,anchor=south west] at (axis cs:7.8,13.2) {$T^\star=7.2$ years, $P=12.46$};
+  \node[font=\scriptsize,anchor=south,align=center] at (axis cs:52,4.2) {forever: $P\to0$};
+\end{axis}
+\end{tikzpicture}
+\caption{Fair price of an at-the-money prenup against the horizon (Theorem~\ref{thm:itch}). The price is zero at the wedding, peaks at $7.2$ years and decays to zero, squeezed by the bound $Ke^{-rT}$, for a marriage that lasts forever.}
+\label{fig:itch}
+\end{figure}
+
+\section{Early Exercise}
+
+The model assumes that a marriage can end only at $T$. If it can end at any time, the prenup becomes an American put. Unlike the American call, which on an asset that pays no dividends is never exercised early \cite{merton1973}, an American put can be optimally exercised before expiry when the underlying falls far enough \cite{merton1973,mckean1965}. Family lawyers call this filing. The critical value below which one files solves a free-boundary problem with no closed-form solution \cite{mckean1965}, which matches the experience of everyone who has tried to explain exactly why they left. The companion paper on situationships \cite{edgar2026d} shows that the call is never exercised early; together the two results say that you should never commit early but may leave early.
+
+\begin{remark}
+The economics of marriage locates its value in gains from specialisation and joint production \cite{becker1973}, and the economics of divorce locates its risk in the arrival of information after the wedding \cite{becker1977}. Both are compatible with the model, which needs only that $\sigma>0$. Divorce law itself is a default contract against which spouses bargain \cite{mnookin1979}, and a prenup moves the threat point. We have priced the move.
+\end{remark}
+
+\begin{remark}
+The model treats the marriage as tradable, so that a replicating portfolio exists. No market in marriages currently exists. We regard this as a gap in the market.
+\end{remark}
+
+\section{Conclusion}
+
+A prenup is a put on a spouse's stake in the marriage, and put--call parity says that a marriage with one is a bond plus a call option on the vibes. The contract that protects one spouse caps the other, and the spouse who signs it for nothing has written an option for free. Its price is zero on the wedding day, largest at about seven years, and zero again for a marriage that lasts forever, so the argument about whether to sign one is an argument about $T$, and both sides of it have already conceded that $T$ is finite.
+
+\paragraph{Data and code availability.} None, as is traditional.
+
+\begin{thebibliography}{99}\small
+\bibitem{becker1973} G.~S. Becker. A theory of marriage: Part I. \emph{Journal of Political Economy}, 81(4):813--846, 1973.
+\bibitem{becker1977} G.~S. Becker, E.~M. Landes and R.~T. Michael. An economic analysis of marital instability. \emph{Journal of Political Economy}, 85(6):1141--1187, 1977.
+\bibitem{blackscholes1973} F.~Black and M.~Scholes. The pricing of options and corporate liabilities. \emph{Journal of Political Economy}, 81(3):637--654, 1973.
+\bibitem{edgar2026d} J.~Edgar. The situationship is an American call option. Working Paper No.\ $N(d_2)\approx0.40$, 2026.
+\bibitem{hull2018} J.~C. Hull. \emph{Options, Futures, and Other Derivatives}. Pearson, 10th edition, 2018.
+\bibitem{mckean1965} H.~P. McKean, Jr. Appendix: A free boundary problem for the heat equation arising from a problem of mathematical economics. \emph{Industrial Management Review}, 1965.
+\bibitem{merton1973} R.~C. Merton. Theory of rational option pricing. \emph{Bell Journal of Economics and Management Science}, 4(1):141--183, 1973.
+\bibitem{mnookin1979} R.~H. Mnookin and L.~Kornhauser. Bargaining in the shadow of the law: The case of divorce. \emph{Yale Law Journal}, 88(5):950--997, 1979.
+\bibitem{stoll1969} H.~R. Stoll. The relationship between put and call option prices. \emph{Journal of Finance}, 24(5):801--824, 1969.
+\end{thebibliography}
+
+\end{document}
